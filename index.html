@@ -1024,9 +1024,52 @@
 			color: rgba(255,255,255,.4);
 		}
 
+		/* Game library */
+		#topbar { gap: 20px; padding: 0 28px; border-bottom-color: rgba(255,255,255,.08); background-image: none; }
+		.library-brand { color: #f5f6f8; font-size: 14px; font-weight: 850; letter-spacing: .12em; white-space: nowrap; }
+		#tab-buttons { gap: 4px; }
+		.tab-btn { padding: 9px 13px; border-radius: 8px; }
+		.tab-btn.active { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.12); text-shadow: none; }
+		#search-wrap { max-width: 430px; margin-left: auto; }
+		#search { border-radius: 9px; background: rgba(0,0,0,.2); }
+		#top-right { margin-left: 0; }
+		#settings-btn, #info-btn { border-radius: 9px; background: rgba(255,255,255,.05); }
+		#content { max-width: 1440px; padding: 44px 32px 64px; }
+		.library-intro { margin-bottom: 36px; }
+		.library-eyebrow { color: #a9b5c5; font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+		.library-intro h1 { margin-top: 9px; font-size: clamp(30px, 4vw, 46px); letter-spacing: -.045em; line-height: 1.1; }
+		.library-intro p { margin-top: 10px; color: rgba(225,230,238,.6); font-size: 14px; line-height: 1.5; }
+		.section-header { align-items: center; margin-bottom: 16px; }
+		.section-title { color: #f4f6fa; background: none; animation: none; font-size: 1.1rem; letter-spacing: -.02em; }
+		.section-title-popular::before { content: none; }
+		.section-count { color: rgba(225,230,238,.45); }
+		#favorites-section, #all-games-section { margin-top: 40px; }
+		#game-list, #popular-list, #favorites-list { display: grid; gap: 20px; }
+		.card { background: var(--card-bg); box-shadow: 0 6px 22px rgba(0,0,0,.18); border-color: rgba(255,255,255,.1); transition: transform .2s, border-color .2s, box-shadow .2s; }
+		.card::before, .card::after { display: none; }
+		.card:hover, .card:focus-within { background: var(--card-hover); transform: translateY(-4px); border-color: rgba(225,230,238,.45); box-shadow: 0 12px 30px rgba(0,0,0,.3); }
+		.card-open { display: block; width: 100%; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; }
+		.card-open:focus-visible { outline: 2px solid #fff; outline-offset: -3px; }
+		.card-thumb { background: linear-gradient(145deg, #293342, #141b25); border-bottom-color: rgba(255,255,255,.06); }
+		.card-info { padding: 13px 14px 15px; }
+		.card-name { font-weight: 700; }
+		.card-popular-badge { top: 10px; left: 10px; padding: 5px 7px; background: rgba(12,17,24,.82); color: #f3f5f8; border: 1px solid rgba(255,255,255,.14); box-shadow: none; }
+		.card-fav { top: 9px; right: 9px; width: 32px; height: 32px; background: rgba(12,17,24,.8); opacity: 1; }
+		.card-fav:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+		@media (max-width: 600px) {
+			:root { --top-h: 112px; }
+			#topbar { flex-wrap: wrap; gap: 8px; padding: 8px 16px; align-content: center; }
+			.library-brand { display: none; }
+			#top-right { margin-left: auto; }
+			#search-wrap { order: 4; flex-basis: 100%; }
+			#content { padding: 32px 16px 48px; }
+		}
 		@media (max-width: 900px) {
-			#game-list, #popular-list { grid-template-columns: repeat(3, 1fr) !important; }
+			#game-list, #popular-list, #favorites-list { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 			#search-wrap { max-width: none; }
+		}
+		@media (max-width: 600px) {
+			#game-list, #popular-list, #favorites-list { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 		}
 	</style>
 </head>
@@ -1062,6 +1105,7 @@
 	<canvas id="rain-canvas"></canvas>
 
 	<div id="topbar">
+		<div class="library-brand">GAME LIBRARY</div>
 		<div id="tab-buttons">
 			<button class="tab-btn active" data-tab="games">Games</button>
 			<button class="tab-btn" data-tab="browser">Browser</button>
@@ -1071,7 +1115,7 @@
 				<circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/>
 				<line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
 			</svg>
-			<input id="search" type="text" placeholder="Search games…" autocomplete="off" spellcheck="false" />
+			<input id="search" type="text" aria-label="Search games" placeholder="Search games…" autocomplete="off" spellcheck="false" />
 			<span id="search-kbd">/</span>
 			<button id="search-clear" title="Clear search">✕</button>
 		</div>
@@ -1083,16 +1127,28 @@
 
 	<div id="main">
 		<div id="content">
+			<div class="library-intro">
+				<div class="library-eyebrow">Your collection</div>
+				<h1>Find your next game.</h1>
+				<p>Pick a favorite or discover something new.</p>
+			</div>
 			<div id="popular-section">
 				<div class="section-header">
-					<h1 class="section-title section-title-popular">Popular</h1>
+					<h2 class="section-title section-title-popular">Popular</h2>
 					<span class="section-count" id="popular-count"></span>
 				</div>
 				<div id="popular-list"></div>
 			</div>
+			<div id="favorites-section" hidden>
+				<div class="section-header">
+					<h2 class="section-title">Favorites</h2>
+					<span class="section-count" id="favorites-count"></span>
+				</div>
+				<div id="favorites-list"></div>
+			</div>
 			<div id="all-games-section">
 				<div class="section-header">
-					<h1 class="section-title">All Games</h1>
+					<h2 class="section-title">All Games</h2>
 					<span class="section-count" id="game-count">0 games</span>
 				</div>
 				<div id="game-list"></div>
@@ -1616,6 +1672,7 @@
 			document.getElementById('gap-value').textContent = v + 'px';
 			document.getElementById('game-list').style.gap = v + 'px';
 			document.getElementById('popular-list').style.gap = v + 'px';
+			document.getElementById('favorites-list').style.gap = v + 'px';
 		}
 
 		function applyTopbarColor(c) {
@@ -1635,11 +1692,12 @@
 				small:  'repeat(auto-fill,minmax(120px,1fr))',
 				normal: 'repeat(auto-fill,minmax(160px,1fr))',
 				large:  'repeat(auto-fill,minmax(200px,1fr))',
-				xlarge: 'repeat(6,1fr)',
+				xlarge: 'repeat(auto-fill,minmax(210px,1fr))',
 			};
 			const cols = map[S.gridSize] || map.xlarge;
 			document.getElementById('game-list').style.gridTemplateColumns = cols;
 			document.getElementById('popular-list').style.gridTemplateColumns = cols;
+			document.getElementById('favorites-list').style.gridTemplateColumns = cols;
 		}
 
 		function syncToggle(id, on) {
@@ -1680,14 +1738,17 @@
 			card.className = 'card';
 			card.style.borderRadius = S.cardRadius + 'px';
 			card.innerHTML = `
-				${showPopularBadge ? '<div class="card-popular-badge">🔥 Popular</div>' : ''}
-				<div class="card-thumb"><div class="card-initials">${game.n[0]}</div></div>
-				<div class="card-info">
-					<div class="card-name" style="font-size:${S.fontSize}px">${highlightMatch(game.n, query)}</div>
-				</div>
-				<button class="card-fav${isFav ? ' on' : ''}">★</button>`;
+				${showPopularBadge ? '<div class="card-popular-badge">Popular</div>' : ''}
+				<button class="card-open">
+					<div class="card-thumb"><div class="card-initials">${game.n[0]}</div></div>
+					<div class="card-info">
+						<div class="card-name" style="font-size:${S.fontSize}px">${highlightMatch(game.n, query)}</div>
+					</div>
+				</button>
+				<button class="card-fav${isFav ? ' on' : ''}" aria-label="${isFav ? 'Remove from' : 'Add to'} favorites" aria-pressed="${isFav}">★</button>`;
 			
-			card.addEventListener('click', () => openGameModal(game));
+			card.querySelector('.card-open').setAttribute('aria-label', `Open ${game.n}`);
+			card.querySelector('.card-open').addEventListener('click', () => openGameModal(game));
 			card.querySelector('.card-fav').addEventListener('click', e => {
 				e.stopPropagation();
 				favorites.has(game.u) ? favorites.delete(game.u) : favorites.add(game.u);
@@ -1714,6 +1775,15 @@
 			} else {
 				popularSection.style.display = 'none';
 			}
+
+			const favoritesContainer = document.getElementById('favorites-list');
+			const favoritesSection = document.getElementById('favorites-section');
+			const favoriteGames = GAMES.filter(game => favorites.has(game.u))
+				.sort((a, b) => a.n.localeCompare(b.n));
+			favoritesContainer.innerHTML = '';
+			favoritesSection.hidden = !!query || favoriteGames.length === 0;
+			document.getElementById('favorites-count').textContent = favoriteGames.length + ' games';
+			if (!query) favoriteGames.forEach(game => favoritesContainer.appendChild(buildCard(game, false, '')));
 
 			const container = document.getElementById('game-list');
 			container.innerHTML = '';
